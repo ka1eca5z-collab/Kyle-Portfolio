@@ -1,0 +1,4 @@
+model,validation_accuracy,validation_macro_F1,trainable_parameters,total_parameters
+A · scratch CNN,0.961790017211704,0.9453338790968286,341034,341866
+C · pretrained MobileNetV2 CNN,0.8540447504302926,0.8169320823488011,12810,2270794
+B · augmented CNN,0.6943201376936317,0.644450066337518,341034,341866

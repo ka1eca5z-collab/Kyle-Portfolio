@@ -19,9 +19,11 @@ git push -u origin main
 4. Verify all five project pages, mobile nav, AWS comparison, original screenshot gallery, SQL dashboard, and TomatoGuard case study after deployment.
 5. Enable a custom domain only after checking DNS and HTTPS.
 
-## Separate inference app
+## TomatoGuard: actual browser inference
 
-`projects/tomatoguard/app.py` is **a Python Streamlit application**. GitHub Pages serves static files only and **cannot run Streamlit or TensorFlow**. Host the inference app separately (e.g. Streamlit Community Cloud), then add its public URL to the TomatoGuard project page. Upload *your genuine* model export and labels through the app, or configure your own model server. The deployed static site deliberately makes no predictions.
+The public `projects/tomatoguard/index.html` **now performs real inference**. It downloads the original model's inference weights from `web-model/weights.bin` and uses TensorFlow.js in the visitor's browser. An internet connection is needed for the TensorFlow.js runtime CDN. Image files are processed locally on the user's device; no remote inference service is called. Test this on the deployed URL, not a `file://` page, because the model manifest and weights use `fetch()`.
+
+The optional Python Streamlit companion at `projects/tomatoguard/app.py` also loads the bundled original `.keras` model directly. GitHub Pages cannot execute Python; Streamlit must run separately if a Python demo is required.
 
 ## Truth in claims
 

@@ -1,0 +1,34 @@
+{
+  "selected_model": "A \u00b7 scratch CNN",
+  "class_mapping": [
+    "Bacterial spot",
+    "Early blight",
+    "healthy",
+    "Late blight",
+    "Leaf Mold",
+    "Septoria leaf spot",
+    "Spider mites Two-spotted spider mite",
+    "Target Spot",
+    "Tomato mosaic virus",
+    "Tomato Yellow Leaf Curl Virus"
+  ],
+  "seed": 42,
+  "image_size": 160,
+  "batch_size": 32,
+  "epochs_upper_bound": 14,
+  "patience": 4,
+  "tensorflow": "2.21.0",
+  "tfds": "4.9.10",
+  "sample_counts": {
+    "train": 11612,
+    "test": 3628,
+    "validation": 2905
+  },
+  "training_source": "TFDS plant_village:1.0.2 (Mendeley image copy)",
+  "split_method": "StratifiedGroupKFold on 64-bit perceptual-hash similarity groups, Hamming<=3",
+  "split_limitations": "Not the publisher leaf-ID split; physical-leaf independence cannot be guaranteed",
+  "selection_metric": "validation macro-F1",
+  "review_score_threshold": 0.5,
+  "dataset_terms_notice": "Verify rights before redistributing image files",
+  "caution": "Educational support only. Model scores are not diagnostic certainty."
+}

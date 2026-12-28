@@ -1,43 +1,28 @@
-# TomatoGuard AI — Keras-backed portfolio app
+# TomatoGuard AI · genuine inference
 
-A polished **real-inference** Streamlit interface for the user's existing EGT215 TomatoGuard CNN. The UI does **not** simulate predictions or distribute a fabricated model.
+This project now bundles the original trained **scratch CNN A** checkpoint and exact label mapping from `TomatoGuard_model_and_evidence.zip`.
 
-## Run locally
+## Live classifier on GitHub Pages
+
+Open `index.html` after GitHub Pages deployment, select **Try a real example** or choose a tomato leaf photo, then press **Analyse leaf**. The model runs locally in the browser via TensorFlow.js using weights exported from the original Keras checkpoint. No server-side prediction API is used. The first run requires an internet connection to download the open-source TensorFlow.js runtime. The original 160×160 Keras input Rescaling layer is implemented by dividing RGB pixels by 255 on the client. Model values are never fabricated.
+
+The real model consists of four Conv2D → BatchNorm → ReLU → MaxPool blocks, GlobalAveragePooling2D and a two-layer dense classifier. Inference-only weights are stored under `web-model/weights.bin`, with shapes and SHA-256 digest in `web-model/manifest.json`. Client-side image resize and backend numerical differences can produce small variations versus Colab.
+
+## Run original Keras checkpoint locally
+
+From this folder:
 
 ```bash
-cd projects/tomatoguard
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Then visit the localhost URL from Streamlit. In its sidebar upload both:
+The Streamlit app automatically loads `models/tomatoguard_selected.keras` and `models/class_names.json`. There is no need to upload the model file manually. The actual model is deliberately included in the full project ZIP. These files are code artifacts from the author's training run and should not be loaded from unknown sources.
 
-- `tomatoguard_selected.keras` (the actual trained model)
-- `class_names.json` (labels in exactly the trained order)
+## Experiments, provenance and safeguards
 
-To obtain these, run the final export section of `TomatoGuard_EGT215_CNN_Colab_CHECKED.ipynb` in Google Colab and extract `TomatoGuard_model_and_evidence.zip`. Model training is not included in this portfolio archive and the weights **are not present**. They were not accessible in this session. Without them the interface will explicitly say it cannot infer.
+Original PlantVillage tomato subset; ten classes. Historical test accuracy 94.51%, macro-F1 91.56%, 3,628 test images. Grouped split based on approximate perceptual similarity, not a guaranteed distinct physical-leaf split. The original finished Colab run, not a newly trained run, supplies all reported results. The classifier is an educational prototype; softmax scores are not calibrated and field generalization is unverified. Misidentification is possible, including confident wrong answers for unrelated images.
 
-## Technical details
-- JPEG/PNG/WebP under 20 MB
-- EXIF orientation correction, RGB, bilinear resize to 160 × 160
-- float32 input range 0–255 (the exported original model handles its own normalization)
-- Keras `load_model(..., compile=False, safe_mode=True)`
-- Ordered labels checked against output dimension
-- Actual softmax score plotting with CSV output; quality flags are heuristics, not OOD detection
-- Handles malformed images, invalid labels, mismatching model output and non-softmax outputs
+Original evidence (as exported): `fig01_audit.png`, `fig03_lab_transfer.png`, `fig04_augmentation.png`, `fig05_learning_curves.png`, `fig06_test_confusion_matrix.png`, `fig07_correct_examples.png`, `fig08_errors.png`; reports and run metadata are included. See `coursework/` for notebook and slide materials. Sample leaf is cropped from one real test-evidence figure for illustration, not an additional independent metric.
 
-**Evidence:** previous user's results audit reports selected model A with 94.5149% test accuracy, macro-F1 91.5633% on 3,628 held-out controlled PlantVillage samples. These are not metrics newly measured by this app.
-
-**Integrity:** AI-assisted implementation. Review, run and test before claiming independent authorship or deployment. Do not upload untrusted model files; a Keras model is executable software and should only come from your own training run.
-
-
-## Assessment-ready materials (new)
-
-`coursework/TomatoGuard_EGT215_Reproducible_Colab.ipynb`: original experiment notebook with a stronger deployment handoff.
-`coursework/TomatoGuard_16_Slide_Presentation.pptx`: editable 16-slide deck with documented original metrics; fill in actual plots and group details.
-`coursework/Original_Results_and_Rubric_Audit.docx`: previous measured evidence audit.
-`coursework/PRESENTATION_CHECKLIST.md`: actual submission and demonstration checklist.
-**These files do not constitute a new training run or guarantee a grade.**
+**Attribution:** PlantVillage; Mohanty, Hughes and Salathé (2016), *Using Deep Learning for Image-Based Plant Disease Detection*. Verify dataset licences before distributing original training imagery.

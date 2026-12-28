@@ -1,0 +1,252 @@
+{
+  "input": [
+    160,
+    160,
+    3
+  ],
+  "classes": [
+    "Bacterial spot",
+    "Early blight",
+    "healthy",
+    "Late blight",
+    "Leaf Mold",
+    "Septoria leaf spot",
+    "Spider mites Two-spotted spider mite",
+    "Target Spot",
+    "Tomato mosaic virus",
+    "Tomato Yellow Leaf Curl Virus"
+  ],
+  "weightsSha256": "b1eaf28dcefb4c06fa49b5a8fc6a6b03057b92bbb120f23786fc645f8433b2d1",
+  "weightTensors": [
+    {
+      "layer": "conv2d",
+      "slot": 0,
+      "shape": [
+        3,
+        3,
+        3,
+        32
+      ],
+      "offset": 0,
+      "count": 864
+    },
+    {
+      "layer": "batch_normalization",
+      "slot": 0,
+      "shape": [
+        32
+      ],
+      "offset": 3456,
+      "count": 32
+    },
+    {
+      "layer": "batch_normalization",
+      "slot": 1,
+      "shape": [
+        32
+      ],
+      "offset": 3584,
+      "count": 32
+    },
+    {
+      "layer": "batch_normalization",
+      "slot": 2,
+      "shape": [
+        32
+      ],
+      "offset": 3712,
+      "count": 32
+    },
+    {
+      "layer": "batch_normalization",
+      "slot": 3,
+      "shape": [
+        32
+      ],
+      "offset": 3840,
+      "count": 32
+    },
+    {
+      "layer": "conv2d_1",
+      "slot": 0,
+      "shape": [
+        3,
+        3,
+        32,
+        64
+      ],
+      "offset": 3968,
+      "count": 18432
+    },
+    {
+      "layer": "batch_normalization_1",
+      "slot": 0,
+      "shape": [
+        64
+      ],
+      "offset": 77696,
+      "count": 64
+    },
+    {
+      "layer": "batch_normalization_1",
+      "slot": 1,
+      "shape": [
+        64
+      ],
+      "offset": 77952,
+      "count": 64
+    },
+    {
+      "layer": "batch_normalization_1",
+      "slot": 2,
+      "shape": [
+        64
+      ],
+      "offset": 78208,
+      "count": 64
+    },
+    {
+      "layer": "batch_normalization_1",
+      "slot": 3,
+      "shape": [
+        64
+      ],
+      "offset": 78464,
+      "count": 64
+    },
+    {
+      "layer": "conv2d_2",
+      "slot": 0,
+      "shape": [
+        3,
+        3,
+        64,
+        128
+      ],
+      "offset": 78720,
+      "count": 73728
+    },
+    {
+      "layer": "batch_normalization_2",
+      "slot": 0,
+      "shape": [
+        128
+      ],
+      "offset": 373632,
+      "count": 128
+    },
+    {
+      "layer": "batch_normalization_2",
+      "slot": 1,
+      "shape": [
+        128
+      ],
+      "offset": 374144,
+      "count": 128
+    },
+    {
+      "layer": "batch_normalization_2",
+      "slot": 2,
+      "shape": [
+        128
+      ],
+      "offset": 374656,
+      "count": 128
+    },
+    {
+      "layer": "batch_normalization_2",
+      "slot": 3,
+      "shape": [
+        128
+      ],
+      "offset": 375168,
+      "count": 128
+    },
+    {
+      "layer": "conv2d_3",
+      "slot": 0,
+      "shape": [
+        3,
+        3,
+        128,
+        192
+      ],
+      "offset": 375680,
+      "count": 221184
+    },
+    {
+      "layer": "batch_normalization_3",
+      "slot": 0,
+      "shape": [
+        192
+      ],
+      "offset": 1260416,
+      "count": 192
+    },
+    {
+      "layer": "batch_normalization_3",
+      "slot": 1,
+      "shape": [
+        192
+      ],
+      "offset": 1261184,
+      "count": 192
+    },
+    {
+      "layer": "batch_normalization_3",
+      "slot": 2,
+      "shape": [
+        192
+      ],
+      "offset": 1261952,
+      "count": 192
+    },
+    {
+      "layer": "batch_normalization_3",
+      "slot": 3,
+      "shape": [
+        192
+      ],
+      "offset": 1262720,
+      "count": 192
+    },
+    {
+      "layer": "dense",
+      "slot": 0,
+      "shape": [
+        192,
+        128
+      ],
+      "offset": 1263488,
+      "count": 24576
+    },
+    {
+      "layer": "dense",
+      "slot": 1,
+      "shape": [
+        128
+      ],
+      "offset": 1361792,
+      "count": 128
+    },
+    {
+      "layer": "class_scores",
+      "slot": 0,
+      "shape": [
+        128,
+        10
+      ],
+      "offset": 1362304,
+      "count": 1280
+    },
+    {
+      "layer": "class_scores",
+      "slot": 1,
+      "shape": [
+        10
+      ],
+      "offset": 1367424,
+      "count": 10
+    }
+  ]
+}

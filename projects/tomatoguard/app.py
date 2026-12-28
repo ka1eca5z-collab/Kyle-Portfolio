@@ -22,41 +22,44 @@ h1{font-size:clamp(2.6rem,5vw,5rem)!important;line-height:1.04!important}
 
 st.markdown('<div class="eyebrow">ENGINEERING / COMPUTER VISION / 2026</div>',unsafe_allow_html=True)
 st.title('TomatoGuard AI 🍅')
-st.write('**Leaf intelligence. Evidence-first predictions.** A real 10-class tomato leaf CNN inference interface, connected to your exported TensorFlow/Keras model.')
+st.write('**Leaf intelligence. Evidence-first predictions.** A real ten-class tomato leaf CNN connected to the original trained TensorFlow/Keras checkpoint.')
 st.markdown('<div class="note">Research prototype only. Scores are uncalibrated model outputs—not a diagnosis, disease severity, or a guarantee that the image shows a tomato leaf. Real-world field accuracy is unverified.</div>',unsafe_allow_html=True)
 st.write('')
 
-with st.sidebar:
-    st.header('01 / Model setup')
-    st.caption('No fake predictions. Load the model you trained in Colab.')
-    model_file=st.file_uploader('Trained model (.keras)',type=['keras'])
-    names_file=st.file_uploader('Ordered classes (class_names.json)',type=['json'])
-    st.info('In Colab, run the final export cell and download **TomatoGuard_model_and_evidence.zip**. Extract tomatoguard_selected.keras and class_names.json.')
-    st.divider()
-    st.write('**Expected configuration**')
-    st.write('160 × 160 RGB • 10 classes • Keras softmax')
-    st.write('Original network contains input normalization; do not normalize images again.')
+# The genuine trained checkpoint is now bundled with this project.
+# Class labels and weights were verified against the original model export.
+MODEL_PATH=Path(__file__).parent/'models'/'tomatoguard_selected.keras'
+LABEL_PATH=Path(__file__).parent/'models'/'class_names.json'
 
-@st.cache_resource(show_spinner='Loading your exported CNN…')
-def load_model(blob):
+with st.sidebar:
+    st.header('01 / Verified model')
+    st.caption('The selected original CNN and class mapping are packaged locally.')
+    st.write('**Checkpoint:** `tomatoguard_selected.keras`')
+    st.write('**Input:** 160 × 160 RGB, float32, 0–255')
+    st.write('**Classes:** 10 PlantVillage tomato categories')
+    st.write('**Selection:** scratch CNN A (historical validation macro-F1)')
+    st.success('Checkpoint is included: no manual model upload necessary.')
+    st.divider()
+    st.caption('Scores are not calibrated diagnosis probabilities. File contents remain in the running app instance. Do not upload private imagery to an untrusted public deployment.')
+
+@st.cache_resource(show_spinner='Loading the original trained CNN…')
+def load_model(path: str):
     import tensorflow as tf
-    # Keras uses filename extension to infer format; a temporary local file is needed.
-    with tempfile.TemporaryDirectory() as d:
-        f=Path(d)/'model.keras';f.write_bytes(blob)
-        return tf.keras.models.load_model(f,compile=False,safe_mode=True)
+    return tf.keras.models.load_model(path,compile=False,safe_mode=True)
 
 ready=False
-if model_file and names_file:
-    try:
-        labels=read_labels(names_file.getvalue().decode('utf-8'))
-        if len(labels)!=10: st.warning('This project expects 10 tomato categories. Verify your label export.')
-        model=load_model(model_file.getvalue())
-        outshape=model.output_shape
-        if isinstance(outshape,list) or outshape[-1]!=len(labels):
-            st.error('Model output shape and class count do not match. Predictions disabled.')
-        else: ready=True;st.success('Model loaded and class mapping verified. Ready for genuine inference.')
-    except Exception as exc:st.error(f'Could not load model: {exc}')
-else:st.warning('Model not connected yet. Upload BOTH exported files in the sidebar to enable predictions.')
+try:
+    labels=read_labels(LABEL_PATH.read_text(encoding='utf-8'))
+    model=load_model(str(MODEL_PATH))
+    outshape=model.output_shape
+    if isinstance(outshape,list) or outshape[-1]!=len(labels):
+        st.error('Checkpoint and label mapping do not match. Predictions disabled.')
+    else:
+        ready=True
+        st.success('Original trained model loaded. Genuine inference is ready.')
+except Exception as exc:
+    st.error(f'Could not load the bundled checkpoint: {exc}')
+    st.info('Install the requirements and launch with `streamlit run app.py` to enable this local demonstration.')
 
 left,right=st.columns([1.06,.94],gap='large')
 with left:
@@ -85,8 +88,8 @@ with right:
             st.bar_chart(chart.set_index('Class'),horizontal=True,color='#b8f485')
             st.download_button('Download prediction report',data=chart.to_csv(index=False),file_name='tomatoguard_prediction.csv',mime='text/csv')
         except Exception as exc:st.error(f'Inference failed: {exc}')
-    elif upload:st.info('Your image is ready, but inference requires the original trained .keras file and its matching class_names.json.')
-    else:st.caption('The top class, all ten scores and an exportable CSV report appear here once a model and photo are provided.')
+    elif upload:st.info('The image is ready, but the bundled checkpoint could not be loaded. See the error above.')
+    else:st.caption('Select a photo to see the model prediction, all ten scores and an exportable CSV report.')
 
 st.divider()
 a,b,c=st.columns(3)
