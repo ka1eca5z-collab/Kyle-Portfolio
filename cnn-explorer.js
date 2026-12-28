@@ -56,6 +56,22 @@
     const desc=document.createElement("p");desc.textContent=stage.explanation;
     const note=document.createElement("small");note.textContent=stage.detail;
     detail.append(small,heading,desc,note);
+    if(stage.kind==="conv"){
+      const blockIndex=i-1,spatial=[160,80,40,20][blockIndex],filters=[32,64,128,192][blockIndex];
+      const ops=[
+        {name:"01 / CONV2D",description:`The learned 3 × 3 filters slide across the ${spatial} × ${spatial} input map. With SAME padding, spatial height and width remain ${spatial} × ${spatial}; ${filters} channels are produced.`},
+        {name:"02 / BATCH NORM",description:"For inference, batch normalization applies its saved moving statistics and learned gamma/beta values to each channel, stabilising feature magnitudes."},
+        {name:"03 / ReLU",description:"The activation function ReLU outputs max(0, x): negative activations become zero, positive activations pass through. This adds nonlinearity, not more filter weights."},
+        {name:"04 / MAX POOL",description:`The 2 × 2 max-pooling operation takes the maximum from each small region, reducing the spatial map to ${spatial/2} × ${spatial/2} while keeping ${filters} channels.`}
+      ];
+      const wrap=document.createElement("div");wrap.className="cnn-ops";
+      const headline=document.createElement("span");headline.textContent="EXPLODE INSIDE THIS BLOCK · SELECT AN OPERATION";wrap.append(headline);
+      const controls=document.createElement("div");controls.className="cnn-op-list";
+      const operationNote=document.createElement("p");operationNote.className="cnn-op-note";
+      for(const op of ops){const b=document.createElement("button");b.type="button";b.textContent=op.name;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{controls.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));operationNote.textContent=op.description});controls.append(b)}
+      wrap.append(controls,operationNote);detail.append(wrap);
+      controls.firstElementChild.click();
+    }
     count.textContent=`STAGE ${String(i+1).padStart(2,"0")} / 08`;
     const b=buttons[i],viewport=host.parentElement,limit=viewport.scrollLeft+viewport.clientWidth;
     if(b.offsetLeft+b.offsetWidth>limit||b.offsetLeft<viewport.scrollLeft){b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest",inline:"center"})}
