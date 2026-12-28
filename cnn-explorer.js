@@ -147,7 +147,7 @@
     // Preserve the compact stage selector on small screens while changing the focus.
     const chosen=controls[selected];
     if(chosen&&els.nav.parentElement.scrollWidth>els.nav.parentElement.clientWidth){
-      chosen.scrollIntoView({behavior:rm?"instant":"smooth",block:"nearest",inline:"center"});
+      const strip=els.nav.parentElement;const stripBox=strip.getBoundingClientRect();const btnBox=chosen.getBoundingClientRect();const target=strip.scrollLeft+(btnBox.left-stripBox.left)+(btnBox.width-strip.clientWidth)/2;strip.scrollTo({left:Math.max(0,target),behavior:rm?"auto":"smooth"});
     }
   }
   els.range.addEventListener("input",spread);
