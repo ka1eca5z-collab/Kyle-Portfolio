@@ -11,3 +11,20 @@
 .quickstart li::marker{color:var(--teal)}
 .quickstart li b{color:#f2fcf7}
 @media(max-width:800px){.quickstart{grid-template-columns:1fr;margin:10px 0 35px}}
+
+/* Original SQL evidence: responsive fullscreen viewer, matching AWS proof gallery */
+.academic-proof figure{position:relative}
+.academic-proof figure a{position:relative;display:block;overflow:hidden;border-radius:7px}
+.academic-proof figure a::after{content:"VIEW ORIGINAL SCREENSHOT +";position:absolute;right:13px;top:13px;padding:10px 12px;background:#14352f;color:#eafff6;border:1px solid #b9dfd0;font:700 10px monospace;z-index:2}
+.academic-proof figure a:hover img{transform:scale(1.015)}
+.academic-proof figure img{transition:transform .25s}
+.sql-evidence-viewer{position:fixed;inset:0;width:min(1420px,96vw);max-width:96vw;height:fit-content;max-height:94dvh;margin:auto;padding:16px;border:1px solid #6ca797;background:#111e20;color:#edf7f1;box-shadow:0 30px 120px #0009;overflow:auto;border-radius:8px}
+.sql-evidence-viewer::backdrop{background:#000d;backdrop-filter:blur(5px)}
+.sql-viewer-top,.sql-viewer-bottom{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.sql-viewer-top strong{font:700 11px 'DM Mono',monospace;letter-spacing:.07em;color:#a7ebd0}
+.sql-viewer-top button{border:1px solid #85b7a8;background:#254739;color:#f4fff9;cursor:pointer;padding:12px 17px;font:700 12px 'DM Mono',monospace}
+.sql-viewer-photo{display:flex;align-items:center;justify-content:center;margin:12px 0;background:#e4eae6;min-height:220px;height:min(70dvh,800px);overflow:auto}
+.sql-viewer-photo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.sql-viewer-bottom p{font-size:12px;color:#c2d6cd}
+.sql-viewer-bottom a{font:700 11px 'DM Mono',monospace;color:#b7eedb;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){.sql-viewer-bottom,.sql-viewer-top{align-items:flex-start;flex-direction:column}.sql-viewer-photo{height:min(65dvh,620px)}}
