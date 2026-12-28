@@ -97,3 +97,11 @@
 .direct-email strong{color:#c6fca9;word-break:break-word}
 @media(max-width:900px){.cnn-intro,.lab-rebuilt-head{grid-template-columns:1fr}.purpose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cnn-stage-detail{grid-template-columns:1fr}.cnn-stage-detail p,.cnn-stage-detail small{grid-column:1}}
 @media(max-width:620px){.cnn-machine{padding:12px}.cnn-readout{grid-template-columns:1fr}.purpose-grid{grid-template-columns:1fr}.cnn-stage{width:117px}.cnn-progress{flex-wrap:wrap}.cnn-intro{padding-top:35px}}
+
+/* Nested operation explorer shows the real computations inside each Conv block. */
+.cnn-ops{grid-column:1/-1;margin-top:17px;border-top:1px solid #59725c;padding-top:18px}
+.cnn-ops>span{display:block;color:#baf3a0;font:700 10px var(--mono);letter-spacing:.08em;margin-bottom:12px}
+.cnn-op-list{display:flex;flex-wrap:wrap;gap:9px}
+.cnn-op-list button{font:700 10px var(--mono);color:#b5d7c3;padding:11px 13px;background:#183b2b;border:1px solid #4a7754;cursor:pointer}
+.cnn-op-list button[aria-pressed="true"],.cnn-op-list button:hover{background:#bdffa2;color:#142c19}
+.cnn-op-note{margin:15px 0 0!important;font-size:13px!important;line-height:1.7;color:#d7e3d8}
