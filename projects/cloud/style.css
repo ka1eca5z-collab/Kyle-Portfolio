@@ -68,3 +68,8 @@
 .evidence-viewer-foot a{font:700 11px monospace;color:#bef4ab;text-decoration:underline;text-underline-offset:5px}
 @media(max-width:950px){.shop-layout{grid-template-columns:1fr}.cart-preview{position:static;max-height:600px;display:none}.shop-layout .products{grid-template-columns:repeat(2,1fr)}.floating-bag{display:block}}
 @media(max-width:640px){.shop-layout .products{grid-template-columns:1fr 1fr;gap:12px}.original-proof-grid{grid-template-columns:1fr!important}.evidence-viewer-foot{align-items:flex-start;flex-direction:column}.compare-control{grid-template-columns:1fr;gap:8px}.compare-widget{aspect-ratio:4/3}.product-image{aspect-ratio:1}.product-info strong{font-size:13px}}
+
+/* Real hero photography instead of the earlier flat kettle illustration */
+.hero-visual .center-piece{transform:none;animation:none}
+.hero-visual .center-piece img{display:block;object-fit:cover;width:clamp(225px,25vw,350px);height:clamp(255px,30vw,410px);mix-blend-mode:normal;border:8px solid #f5f2e9;border-radius:8px;box-shadow:0 23px 48px #253b2c65}
+@media(max-width:600px){.hero-visual .center-piece img{width:230px;height:278px}}
