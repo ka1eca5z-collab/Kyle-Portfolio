@@ -18,19 +18,20 @@ cards.forEach((card,i)=>{const btn=document.createElement('button');btn.type='bu
 document.getElementById('closeEvidence')?.addEventListener('click',()=>dlg.close());
 dlg?.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
-const system=document.getElementById('awsSystem'),detail=document.getElementById('awsDetail');
-if(system&&detail){
- const steps=[
-  ['01 / VISITOR','A visitor opens the kitchenware website. In the original course lab, the catalogue was served by a web server hosted on Amazon EC2.'],
-  ['02 / AMAZON EC2','An EC2 virtual machine hosted the original website files and responded to browser requests. Security groups restricted which network connections could reach the instance.'],
-  ['03 / AMAZON S3','The original catalogue stored its product images in S3 as objects. Versioning kept prior versions when an object was replaced. This is evidence of object storage, separate from EC2 compute.'],
-  ['04 / CLOUDWATCH','CloudWatch monitored EC2 metrics and used alarms for high CPU utilization and an idle instance. Monitoring helped identify resource usage, not process purchases.']
- ];
- system.querySelectorAll('[data-aws]').forEach(button=>button.addEventListener('click',()=>{
-  const i=Number(button.dataset.aws);
-  system.querySelectorAll('[data-aws]').forEach(b=>{const chosen=b===button;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen))});
-  detail.replaceChildren();
-  const h=document.createElement('strong');h.textContent=steps[i][0];const p=document.createElement('p');p.textContent=steps[i][1];detail.append(h,p);
- }));
+
+const system=document.getElementById('awsSystem'),title=document.getElementById('awsDetailTitle'),description=document.getElementById('awsDetailText'),kicker=document.getElementById('awsDetailKicker'),play=document.getElementById('playPipeline'),playLabel=document.getElementById('playPipelineText');
+if(system&&title&&description&&kicker&&play&&playLabel){
+const stages=[
+["01 / BROWSER","A visitor opens the original kitchenware catalogue, which was served by an Amazon EC2-hosted web server."],
+["02 / AMAZON EC2","An EC2 virtual machine hosted the original website files and served browser requests. Security groups controlled network access."],
+["03 / AMAZON S3","The original product images were stored as S3 objects. Versioning preserved earlier versions when images were replaced."],
+["04 / CLOUDWATCH","CloudWatch observed EC2 CPU utilization and idle-instance metrics through alarms. It monitored the server, rather than processing customer requests."]];
+let timer=null,n=0;
+const buttons=[...system.querySelectorAll('[data-aws]')];
+function select(i){system.dataset.active=String(i);buttons.forEach(b=>{const active=Number(b.dataset.aws)===i;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});kicker.textContent='STAGE '+String(i+1).padStart(2,'0')+' / 04';title.textContent=stages[i][0];description.textContent=stages[i][1];}
+function stop(){if(timer!==null){clearInterval(timer);timer=null;}playLabel.textContent='▶ PLAY THE FLOW';play.setAttribute('aria-pressed','false');system.classList.remove('playing');}
+buttons.forEach(b=>b.addEventListener('click',()=>{stop();select(Number(b.dataset.aws));}));
+play.addEventListener('click',()=>{if(timer!==null){stop();return;}n=0;select(n);system.classList.add('playing');play.setAttribute('aria-pressed','true');playLabel.textContent='■ STOP WALKTHROUGH';timer=setInterval(()=>{n++;if(n>=4){stop();return;}select(n);},1900);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 }
 })();
