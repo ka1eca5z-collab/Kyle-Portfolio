@@ -3,7 +3,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const projects=[
  {name:'SIGNAL',subtitle:'Transaction intelligence',tag:'DATA / ANALYTICS',url:'projects/signal/index.html',color:'#bdf985',glyph:'S',num:'01'},
  {name:'PIXELLAB',subtitle:'Computer vision lab',tag:'VISION / IMAGE PROCESSING',url:'projects/vision/index.html',color:'#89c6ff',glyph:'P',num:'02'},
- {name:'FORMA',subtitle:'Cloud commerce experience',tag:'AWS / FRONTEND',url:'projects/cloud/index.html',color:'#f9caa6',glyph:'F',num:'03'},
+ {name:'KITCHENWARE LAB',subtitle:'AWS kitchenware storefront',tag:'AWS / FRONTEND',url:'projects/cloud/index.html',color:'#f9caa6',glyph:'F',num:'03'},
  {name:'ATLAS',subtitle:'School data intelligence',tag:'SQL / DATA ENGINEERING',url:'projects/schools/index.html',color:'#95e7cf',glyph:'A',num:'04'},
  {name:'TOMATOGUARD',subtitle:'Ten-class tomato leaf CNN',tag:'DEEP LEARNING / KERAS',url:'projects/tomatoguard/index.html',color:'#d4f2a1',glyph:'TG',num:'05'}];
 const stage=document.getElementById('spiralStage'), shell=document.getElementById('spiralShell');
