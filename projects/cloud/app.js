@@ -1,4 +1,4 @@
-/* FORMA: photography-led demo store. Photos licensed by Unsplash; products/prices are illustrative. */
+/* Kitchenware Lab: photography-led demo store. Photos licensed by Unsplash; products/prices are illustrative. */
 const products=[
 { id:1,name:"CERAMIC POUR-OVER SET",desc:"Ceramic coffee dripper & mug",category:"Coffee",price:48,image:"https://images.unsplash.com/photo-1793078479552-eb98223c2ad8?auto=format&fit=crop&w=900&q=80" },
 { id:2,name:"CHEF'S KNIFE",desc:"Kitchen preparation knife",category:"Prep",price:125,image:"https://images.unsplash.com/photo-1793551279506-32db8b15c035?auto=format&fit=crop&w=900&q=80" },
