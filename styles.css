@@ -36,3 +36,64 @@
   .hero-footer{margin-top:40px}
   .hero-3d-hint{display:none}
 }
+
+/* V10: introduction first, meaningful interaction instead of particle decoration */
+.philosophy{background:#0d1316;scroll-margin-top:85px}
+.cnn-intro{display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:end;padding:55px 0 40px}
+.cnn-intro h2{font:700 clamp(52px,7vw,108px)/.94 var(--head);letter-spacing:-.08em;margin:16px 0}
+.cnn-intro h2 em{color:var(--accent);font-weight:500;font-style:normal}
+.cnn-intro p{color:#bfcbc7;line-height:1.75;font-size:15px}
+.cnn-intro .network-disclaimer{font-size:12px;color:#8faaa1}
+.cnn-machine{border:1px solid #52685a;background:#101b19;padding:27px}
+.cnn-controlbar{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;border-bottom:1px solid #425347;padding-bottom:22px}
+.cnn-controlbar>div:first-child{min-width:210px;width:min(420px,100%)}
+.cnn-controlbar label{display:flex;justify-content:space-between;font:700 11px var(--mono);color:#bff59e}
+.cnn-controlbar input{width:100%;accent-color:var(--accent);margin-top:12px}
+.cnn-machine-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.cnn-machine-buttons button{border:1px solid #a2d58b;background:#c4f2aa;padding:13px 17px;font:700 11px var(--mono);color:#18271b;cursor:pointer}
+.cnn-machine-buttons button:last-child{background:#16231b;color:#eef9e8}
+.cnn-stages{--explode:45;display:flex;gap:calc(7px + var(--explode) * .35px);min-width:max-content;align-items:stretch;padding:36px 10px;transition:gap .24s ease}
+.cnn-visual-viewport{overflow-x:auto;scrollbar-color:#789d72 #15211d}
+.cnn-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:133px;min-height:212px;flex:0 0 auto;border:1px solid #536f5c;color:#e6f4dc;background:#182922;padding:14px 9px;cursor:pointer;text-align:center;transition:background .18s,box-shadow .2s,transform .2s}
+.cnn-stage:hover{background:#203f2d;transform:translateY(-4px)}.cnn-stage[aria-pressed="true"]{outline:2px solid var(--accent);background:#28412d;box-shadow:0 0 26px #a2f38138}
+.cnn-stage::after{content:'→';position:absolute;left:calc(100% + 8px);top:45%;color:#bee5a0;font-size:22px;pointer-events:none}
+.cnn-stage:last-child::after{display:none}
+.cnn-stage-index{font:10px var(--mono);align-self:flex-start;color:#a4caa5}
+.cnn-stage-visual{display:block;height:77px;width:90px;position:relative;margin:13px 0}
+.cnn-stage-plane{position:absolute;display:block;left:20px;top:5px;width:52px;height:57px;border:1px solid #b8d7a1;background:linear-gradient(135deg,#a6e9ac44,#305a4d8c);transform:skewY(-12deg);box-shadow:7px -4px 0 #192d25,10px -8px 0 #9fc49c55}
+.cnn-stage[data-kind="dense"] .cnn-stage-plane{width:12px;height:58px;left:41px;top:8px;border-radius:20px;box-shadow:12px 4px 0 #b0f59888,-12px 5px 0 #73a8d888,24px 12px 0 #9ac5ab80,-24px -3px 0 #9edc9c80}
+.cnn-stage[data-kind="out"] .cnn-stage-plane{width:14px;height:14px;left:40px;top:25px;border-radius:50%;background:#b4f989;box-shadow:17px 0 0 #5b8d72,-17px 0 0 #5b8d72,0 17px 0 #5b8d72,0 -17px 0 #5b8d72}
+.cnn-stage[data-kind="input"] .cnn-stage-plane{width:55px;height:60px;left:19px;top:4px;background:center/cover url('projects/tomatoguard/demo-leaf.webp');border-color:#e5f1c6}
+.cnn-stage strong{font:700 12px var(--head);line-height:1.3}
+.cnn-stage small{font:10px/1.5 var(--mono);color:#b0c7b3;display:block;margin-top:7px}
+.cnn-progress{display:flex;justify-content:space-between;border-top:1px solid #425347;border-bottom:1px solid #425347;padding:13px 0;color:#c7debd;font:10px var(--mono);gap:10px}
+.cnn-stage-detail{min-height:180px;padding:25px;margin-top:20px;background:#1b3027;border-left:3px solid #aaf485;display:grid;grid-template-columns:1fr 1.5fr;gap:9px 36px;align-items:center}
+.cnn-detail-kicker{font:10px var(--mono);color:#b5f09e;grid-column:1/-1;letter-spacing:.12em}
+.cnn-stage-detail h3{font:700 clamp(20px,2.3vw,35px) var(--head);margin:0;letter-spacing:-.035em}
+.cnn-stage-detail p{color:#ccdad0;line-height:1.7;font-size:14px;margin:0}
+.cnn-stage-detail small{grid-column:1/-1;color:#adbea9;font-size:12px}
+.cnn-readout{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+.cnn-readout>div{padding:20px;border:1px solid #3b5042;min-height:148px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cnn-readout span{color:#bbeba5;font:10px var(--mono)}
+.cnn-readout img{height:55px;max-width:100px;object-fit:cover;border-radius:4px}
+.cnn-readout b{font:700 14px/1.6 var(--head)}
+.cnn-readout strong{font:700 44px var(--head)}
+.cnn-readout small{font-size:11px;color:#aec4b1}
+.cnn-full-link{display:inline-block;padding-top:24px;font:700 11px var(--mono);color:#c1f9a6;text-decoration:underline;text-underline-offset:6px}
+.lab-section{background:#c1fa98}
+.lab-rebuilt-head{display:grid;grid-template-columns:1fr .8fr;gap:26px;align-items:end;padding:65px 0 35px;color:#172117}
+.lab-rebuilt-head h2{font:700 clamp(52px,7vw,100px)/.94 var(--head);letter-spacing:-.07em;margin:8px 0}
+.lab-rebuilt-head h2 em{font-weight:400;font-style:normal;-webkit-text-stroke:1px #27372c;color:transparent}
+.lab-rebuilt-head p{font-size:16px;line-height:1.7;max-width:490px}
+.lab-rebuilt-head>.section-asterisk{grid-column:1/-1;font-size:32px}
+.purpose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.purpose-card{padding:26px;background:#17261e;color:#edf6ea;min-height:235px;border:1px solid #375740;display:flex;flex-direction:column}
+.purpose-card:hover{background:#234333;transform:translateY(-3px)}
+.purpose-card span{font:700 10px var(--mono);color:#bbf29a}
+.purpose-card h3{font:700 23px/1.15 var(--head);margin:22px 0 10px}
+.purpose-card p{font-size:13px;line-height:1.6;color:#bbcbbc;flex:1}
+.purpose-card b{font:700 10px var(--mono);color:#c6ffa4;margin-top:13px}
+.direct-email{font:12px var(--mono);color:#d0d9d1;margin-top:32px;line-height:1.6}
+.direct-email strong{color:#c6fca9;word-break:break-word}
+@media(max-width:900px){.cnn-intro,.lab-rebuilt-head{grid-template-columns:1fr}.purpose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cnn-stage-detail{grid-template-columns:1fr}.cnn-stage-detail p,.cnn-stage-detail small{grid-column:1}}
+@media(max-width:620px){.cnn-machine{padding:12px}.cnn-readout{grid-template-columns:1fr}.purpose-grid{grid-template-columns:1fr}.cnn-stage{width:117px}.cnn-progress{flex-wrap:wrap}.cnn-intro{padding-top:35px}}
