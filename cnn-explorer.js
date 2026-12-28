@@ -1,90 +1,173 @@
-/* Interactive, educational view of TomatoGuard's selected scratch CNN.
-   Diagram data are explanatory (tensor shapes & architecture), not captured activations. */
+/* TomatoGuard CNN explorer: exploded internal operations, not exploding cards.
+   Visuals are explanatory diagrams based on original architecture, never actual activations. */
 (() => {
   "use strict";
-  const host=document.getElementById("cnnStages");
-  if(!host)return;
+  const root=document.getElementById("cnnExplorer");
+  if (!root) return;
+  const $=id=>document.getElementById(id);
+  const els={
+    nav:$("cnnStages"),visual:$("cnnVisual"),parts:$("cnnParts"),
+    range:$("explodeRange"),rangeOutput:$("explodeOutput"),play:$("cnnPlay"),reset:$("networkReset"),
+    previous:$("cnnPrev"),next:$("cnnNext"),counter:$("cnnStageCounter"),tag:$("cnnStageTag"),
+    title:$("cnnStageTitle"),summary:$("cnnStageSummary"),tensorIn:$("cnnTensorIn"),
+    tensorOut:$("cnnTensorOut"),fraction:$("cnnPartFraction"),opName:$("cnnOperationName"),
+    opText:$("cnnOperationText"),opFact:$("cnnOperationFact"),sceneType:$("cnnSceneType")
+  };
+  if(Object.values(els).some(el=>!el))return;
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stages=[
-    {title:"RGB INPUT",shape:"160 × 160 × 3",kind:"input",name:"Start with a tomato-leaf photograph",
-      explanation:"The browser resizes the image to 160 × 160 pixels, reads three RGB colour channels and scales the input to the range 0–1. The trained model receives this colour tensor, not a text label.",
-      detail:"160 × 160 × 3 means 160 pixels high, 160 pixels wide, three colour values per pixel."},
-    {title:"CONV BLOCK 1",shape:"80 × 80 × 32",kind:"conv",name:"Detect basic edges and visual textures",
-      explanation:"32 learned 3 × 3 convolution filters scan the picture. Batch normalization stabilises their activations, ReLU keeps positive responses, and 2 × 2 max pooling halves the spatial dimensions.",
-      detail:"Convolution preserves 160 × 160 here; pooling reduces it to 80 × 80 feature locations with 32 channels."},
-    {title:"CONV BLOCK 2",shape:"40 × 40 × 64",kind:"conv",name:"Combine simple patterns into richer features",
-      explanation:"64 convolution filters can learn combinations of earlier edges, colour shifts and leaf textures. Batch normalization → ReLU → max pooling repeats as in block one.",
-      detail:"Feature depth increases to 64 channels while the 80 × 80 feature map shrinks to 40 × 40 after pooling."},
-    {title:"CONV BLOCK 3",shape:"20 × 20 × 128",kind:"conv",name:"Build higher-level disease-pattern features",
-      explanation:"128 filters combine responses from previous layers to represent richer local patterns. These are learned features; we cannot claim a particular filter uniquely represents one named disease.",
-      detail:"A 40 × 40 spatial map is reduced to 20 × 20 after 2 × 2 max pooling."},
-    {title:"CONV BLOCK 4",shape:"10 × 10 × 192",kind:"conv",name:"Refine deep visual features",
-      explanation:"192 learned convolution filters operate over the smaller feature map. As before, batch normalization, ReLU and 2 × 2 max pooling follow the convolution.",
-      detail:"The representation has 10 × 10 spatial locations and 192 channels."},
-    {title:"GLOBAL AVG POOL",shape:"192 values",kind:"dense",name:"Summarise every channel into one number",
-      explanation:"Global Average Pooling takes the mean of the 10 × 10 values in each of the 192 channels. The network gets a compact vector, avoiding a very large flatten-and-dense stage.",
-      detail:"10 × 10 × 192 becomes a vector of length 192. This is not the same as max pooling."},
-    {title:"DENSE + ReLU",shape:"128 values",kind:"dense",name:"Combine the learned features for classification",
-      explanation:"A fully connected layer mixes the 192 pooled feature values to produce 128 hidden activations. ReLU applies a nonlinear threshold. The original Keras model also includes dropout, inactive during inference.",
-      detail:"192 inputs connect to 128 hidden neurons; dropout (35%) was part of training."},
-    {title:"SOFTMAX OUTPUT",shape:"10 scores",kind:"out",name:"Rank the ten tomato-leaf classes",
-      explanation:"A dense output layer produces ten class scores, and softmax makes them non-negative and sum to 1. The highest-scoring class is the prediction, but softmax is NOT a calibrated certainty of correctness.",
-      detail:"The ten classes include healthy, early blight, late blight and seven other PlantVillage tomato classes."}
+   {short:"INPUT",title:"RGB INPUT",type:"COLOUR CHANNELS",tag:"INPUT",input:"Tomato leaf photograph",output:"160 × 160 × 3",heading:"Turn a photograph into numbers",summary:"The model reads three colour channels from a 160 × 160 image. These illustrated panels represent RGB colour planes, not actual extracted channel images.",
+    parts:[
+     {name:"RED CHANNEL",abbr:"R",kind:"image",tone:"red",body:"Each pixel has a red-channel value. Together with green and blue, it contributes to the 160 × 160 × 3 input tensor.",fact:"Shape of each channel: 160 × 160; three channels together: 160 × 160 × 3."},
+     {name:"GREEN CHANNEL",abbr:"G",kind:"image",tone:"green",body:"The green channel carries one colour value per pixel. The CNN combines colour and spatial information across all channels.",fact:"The displayed leaf is an illustrative input, not a rendered internal feature map."},
+     {name:"BLUE CHANNEL",abbr:"B",kind:"image",tone:"blue",body:"The blue channel completes the input RGB tensor. Pixel values are scaled to the range 0–1 before model inference.",fact:"No class label or prediction is supplied to the CNN at this stage."}
+    ]},
+   ...[
+    {n:1,spatial:160,inDepth:3,filters:32,out:80,heading:"Find edges and fine textures",summary:"The first block learns local visual features. Its four real operations transform a 160 × 160 RGB input into 32 smaller feature maps."},
+    {n:2,spatial:80,inDepth:32,filters:64,out:40,heading:"Combine the earlier patterns",summary:"A deeper bank of 64 filters builds combinations of basic edges, colour contrasts and leaf textures."},
+    {n:3,spatial:40,inDepth:64,filters:128,out:20,heading:"Learn richer local patterns",summary:"128 filters combine previous feature responses. No single filter can automatically be labelled as one particular disease."},
+    {n:4,spatial:20,inDepth:128,filters:192,out:10,heading:"Compress into deep features",summary:"The fourth block forms 192 channels before max pooling leaves a compact 10 × 10 spatial grid."}
+   ].map((b)=>({
+    short:"CONV "+b.n,title:"CONV BLOCK "+b.n,type:"FOUR INTERNAL OPERATIONS",tag:"FEATURE EXTRACTION",
+    input:b.spatial+" × "+b.spatial+" × "+b.inDepth,
+    output:b.out+" × "+b.out+" × "+b.filters,
+    heading:b.heading,summary:b.summary,
+    parts:[
+      {name:"CONVOLUTION",abbr:"3×3",kind:"kernel",tone:"lime",body:b.filters+" learned 3 × 3 filters slide over the "+b.spatial+" × "+b.spatial+" input. With SAME padding, the spatial dimensions stay unchanged at this step.",fact:"After Conv2D: "+b.spatial+" × "+b.spatial+" × "+b.filters+"."},
+      {name:"BATCH NORMALIZATION",abbr:"BN",kind:"bars",tone:"mint",body:"Batch normalization adjusts activation scales using learned parameters and the saved training statistics. It does not change the tensor dimensions.",fact:"Shape remains "+b.spatial+" × "+b.spatial+" × "+b.filters+"."},
+      {name:"RELU ACTIVATION",abbr:"ReLU",kind:"relu",tone:"gold",body:"ReLU applies max(0, x). Negative activations become zero while positive activations remain, adding nonlinearity.",fact:"Shape remains "+b.spatial+" × "+b.spatial+" × "+b.filters+"."},
+      {name:"MAX POOLING",abbr:"2×2",kind:"pool",tone:"blue",body:"2 × 2 max pooling keeps the largest value from each local window. It halves width and height without changing channel count.",fact:"After max pooling: "+b.out+" × "+b.out+" × "+b.filters+"."}
+    ]})),
+   {short:"GAP",title:"GLOBAL AVG POOL",type:"SPATIAL REDUCTION",tag:"FEATURE COMPRESSION",
+    input:"10 × 10 × 192",output:"192 values",heading:"Summarise the feature maps",
+    summary:"Global Average Pooling collapses the 10 × 10 spatial map in each channel to a single mean value, producing 192 numbers.",
+    parts:[
+      {name:"FEATURE MAPS",abbr:"10×10",kind:"kernel",tone:"lime",body:"The last convolutional block outputs 192 separate 10 × 10 feature maps. This illustration displays only a schematic sample.",fact:"Input shape: 10 × 10 × 192."},
+      {name:"SPATIAL MEAN",abbr:"AVG",kind:"pool",tone:"mint",body:"For each channel, add its 100 spatial values and divide by 100. Do this independently for all 192 channels.",fact:"One number is produced per feature map."},
+      {name:"FEATURE VECTOR",abbr:"192",kind:"bars",tone:"gold",body:"The 192 mean values form a compact feature vector for the classification head.",fact:"Output shape: 192 values."}
+    ]},
+   {short:"DENSE",title:"DENSE + RELU",type:"FULLY CONNECTED",tag:"CLASSIFICATION HEAD",
+    input:"192 values",output:"128 values",heading:"Combine the learned features",
+    summary:"A dense layer mixes all 192 pooled features into 128 hidden units, then ReLU applies nonlinearity. Dropout was used in training and is inactive for inference.",
+    parts:[
+      {name:"POOLED FEATURES",abbr:"192",kind:"bars",tone:"lime",body:"The fully connected layer receives the 192-element vector from Global Average Pooling.",fact:"192 input values."},
+      {name:"DENSE WEIGHTS",abbr:"W·x",kind:"network",tone:"mint",body:"Each dense unit learns weighted combinations of the pooled features plus a bias.",fact:"128 hidden outputs are computed."},
+      {name:"RELU + DROPOUT",abbr:"128",kind:"relu",tone:"gold",body:"ReLU clips negative responses to zero. The model's dropout (35%) was active during training, but not during inference.",fact:"Output shape: 128 values."}
+    ]},
+   {short:"OUTPUT",title:"SOFTMAX OUTPUT",type:"TEN-CLASS OUTPUT",tag:"CLASS SCORES",
+    input:"128 values",output:"10 scores",heading:"Rank ten tomato-leaf classes",
+    summary:"A final dense layer outputs ten logits; softmax turns them into nonnegative scores summing to 1. These scores are not calibrated diagnostic certainty.",
+    parts:[
+      {name:"HIDDEN FEATURES",abbr:"128",kind:"bars",tone:"lime",body:"The model receives 128 hidden activations from the previous dense layer.",fact:"128 values enter the final layer."},
+      {name:"CLASS LOGITS",abbr:"10",kind:"network",tone:"mint",body:"The final dense layer calculates one raw score (logit) for each of the ten classes.",fact:"Ten raw scores are generated."},
+      {name:"SOFTMAX",abbr:"Σ=1",kind:"scores",tone:"gold",body:"Softmax turns ten logits into class scores whose sum is 1. The highest-ranked class becomes the prediction.",fact:"High softmax scores are not proof a prediction is correct."}
+    ]}
   ];
-  const detail=document.getElementById("cnnDetail");
-  const out=document.getElementById("explodeOutput");
-  const range=document.getElementById("explodeRange");
-  const count=document.getElementById("cnnStageCounter");
-  const play=document.getElementById("cnnPlay");
-  const reset=document.getElementById("networkReset");
-  if(!detail||!out||!range||!count||!play||!reset)return;
-  let selected=0, timer=null;
-  const buttons=stages.map((stage,i)=>{
+  const visualHTML=(part)=> {
+    if(part.kind==="image")return '<img class="cnn-v2-leaf" src="projects/tomatoguard/demo-leaf.webp" alt="" loading="lazy">';
+    if(part.kind==="kernel")return '<span class="cnn-v2-kernel">'+Array.from({length:9},(_,i)=>'<i'+(i===4?' class="hot"':'')+'></i>').join('')+'</span>';
+    if(part.kind==="bars")return '<span class="cnn-v2-bars">'+[16,33,47,27,40].map(h=>'<i style="--h:'+h+'px"></i>').join('')+'</span>';
+    if(part.kind==="relu")return '<svg class="cnn-v2-plot" viewBox="0 0 100 74" fill="none" aria-hidden="true"><path d="M10 4V65H94" stroke="currentColor" opacity=".5" stroke-width="2"/><path d="M12 64H47L85 11" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if(part.kind==="pool")return '<span class="cnn-v2-pool"><i></i><i></i><i></i><i class="hot"></i></span>';
+    if(part.kind==="network")return '<svg class="cnn-v2-plot" viewBox="0 0 100 74" fill="none" aria-hidden="true"><path d="M20 12 75 12M20 12 75 37M20 12 75 62M20 37 75 12M20 37 75 37M20 37 75 62M20 62 75 12M20 62 75 37M20 62 75 62" stroke="currentColor" opacity=".33"/><g fill="currentColor"><circle cx="20" cy="12" r="5"/><circle cx="20" cy="37" r="5"/><circle cx="20" cy="62" r="5"/><circle cx="75" cy="12" r="5"/><circle cx="75" cy="37" r="5"/><circle cx="75" cy="62" r="5"/></g></svg>';
+    if(part.kind==="scores")return '<span class="cnn-v2-score-bars">'+[35,18,41,24,55].map(h=>'<i style="--h:'+h+'px"></i>').join('')+'</span>';
+    return '';
+  };
+  let selected=1, selectedPart=0, playback=null, resizeFrame=0;
+  const controls=[];
+  for(let i=0;i<stages.length;i++){
     const b=document.createElement("button");
-    b.type="button";b.className="cnn-stage";b.dataset.kind=stage.kind;
-    b.setAttribute("aria-label",`Stage ${i+1}: ${stage.title}, output ${stage.shape}`);
-    b.innerHTML=`<span class="cnn-stage-index">STAGE ${String(i+1).padStart(2,"0")}</span><span class="cnn-stage-visual" aria-hidden="true"><span class="cnn-stage-plane"></span></span><strong>${stage.title}</strong><small>${stage.shape}</small>`;
-    b.addEventListener("click",()=>{stop();select(i)});
-    host.append(b);return b;
-  });
-  function stop(){if(timer!==null){clearInterval(timer);timer=null}play.textContent="▶ FOLLOW A LEAF THROUGH THE CNN"}
-  function select(i){
-    selected=i;const stage=stages[i];
-    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
-    detail.replaceChildren();
-    const small=document.createElement("div");small.className="cnn-detail-kicker";small.textContent=`STAGE ${String(i+1).padStart(2,"0")} / 08  •  ${stage.title}  •  ${stage.shape}`;
-    const heading=document.createElement("h3");heading.textContent=stage.name;
-    const desc=document.createElement("p");desc.textContent=stage.explanation;
-    const note=document.createElement("small");note.textContent=stage.detail;
-    detail.append(small,heading,desc,note);
-    if(stage.kind==="conv"){
-      const blockIndex=i-1,spatial=[160,80,40,20][blockIndex],filters=[32,64,128,192][blockIndex];
-      const ops=[
-        {name:"01 / CONV2D",description:`The learned 3 × 3 filters slide across the ${spatial} × ${spatial} input map. With SAME padding, spatial height and width remain ${spatial} × ${spatial}; ${filters} channels are produced.`},
-        {name:"02 / BATCH NORM",description:"For inference, batch normalization applies its saved moving statistics and learned gamma/beta values to each channel, stabilising feature magnitudes."},
-        {name:"03 / ReLU",description:"The activation function ReLU outputs max(0, x): negative activations become zero, positive activations pass through. This adds nonlinearity, not more filter weights."},
-        {name:"04 / MAX POOL",description:`The 2 × 2 max-pooling operation takes the maximum from each small region, reducing the spatial map to ${spatial/2} × ${spatial/2} while keeping ${filters} channels.`}
-      ];
-      const wrap=document.createElement("div");wrap.className="cnn-ops";
-      const headline=document.createElement("span");headline.textContent="EXPLODE INSIDE THIS BLOCK · SELECT AN OPERATION";wrap.append(headline);
-      const controls=document.createElement("div");controls.className="cnn-op-list";
-      const operationNote=document.createElement("p");operationNote.className="cnn-op-note";
-      for(const op of ops){const b=document.createElement("button");b.type="button";b.textContent=op.name;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{controls.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));operationNote.textContent=op.description});controls.append(b)}
-      wrap.append(controls,operationNote);detail.append(wrap);
-      controls.firstElementChild.click();
-    }
-    count.textContent=`STAGE ${String(i+1).padStart(2,"0")} / 08`;
-    const b=buttons[i],viewport=host.parentElement,limit=viewport.scrollLeft+viewport.clientWidth;
-    if(b.offsetLeft+b.offsetWidth>limit||b.offsetLeft<viewport.scrollLeft){b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest",inline:"center"})}
+    b.type="button";b.className="cnn-v2-step";b.setAttribute("aria-label","Stage "+(i+1)+": "+stages[i].title);
+    b.innerHTML='<span>'+String(i+1).padStart(2,"0")+'</span><strong>'+stages[i].short+'</strong>';
+    b.addEventListener("click",()=>{stop();showStage(i);});
+    els.nav.append(b);controls.push(b);
   }
-  range.addEventListener("input",()=>{host.style.setProperty("--explode",String(range.value));out.textContent=range.value+"%"});
-  play.addEventListener("click",()=>{
-    if(timer!==null){stop();return}
-    select(0);play.textContent="Ⅱ PAUSE WALKTHROUGH";
+  function stop(){
+    if(playback!==null){clearInterval(playback);playback=null;}
+    els.play.textContent="▶ WALK THROUGH THE MODEL";
+    els.play.setAttribute("aria-pressed","false");
+  }
+  function showPart(i){
+    const stage=stages[selected],part=stage.parts[i];if(!part)return;
+    selectedPart=i;
+    els.opName.textContent=String(i+1).padStart(2,"0")+" / "+part.name;
+    els.opText.textContent=part.body;
+    els.opFact.textContent=part.fact;
+    els.fraction.textContent=String(i+1).padStart(2,"0")+" / "+String(stage.parts.length).padStart(2,"0");
+    [...els.visual.querySelectorAll(".cnn-v2-slice")].forEach((button,j)=>{
+      const active=j===i;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+    });
+    [...els.parts.querySelectorAll(".cnn-v2-part")].forEach((button,j)=>{
+      const active=j===i;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+    });
+  }
+  function spread(){
+    const slices=[...els.visual.querySelectorAll(".cnn-v2-slice")];
+    if(!slices.length)return;
+    const sceneWidth=els.visual.clientWidth||650;
+    const maxStep=Math.max(42,Math.min(162,(sceneWidth-168)/(slices.length-1)));
+    const value=Number(els.range.value);
+    const step=maxStep*value/100;
+    const mid=(slices.length-1)/2;
+    slices.forEach((slice,i)=>{
+      const delta=i-mid;
+      slice.style.setProperty("--shift-x",(delta*step).toFixed(2)+"px");
+      slice.style.setProperty("--shift-y",(delta*-8).toFixed(2)+"px");
+    });
+    els.rangeOutput.textContent=value+"%";
+  }
+  function showStage(i){
+    selected=Math.min(stages.length-1,Math.max(0,i));selectedPart=0;
+    const stage=stages[selected];
+    controls.forEach((b,j)=>{b.setAttribute("aria-pressed",String(j===selected));b.classList.toggle("selected",j===selected);});
+    els.counter.textContent="STAGE "+String(selected+1).padStart(2,"0")+" / 08";
+    els.title.textContent=stage.heading;els.summary.textContent=stage.summary;
+    els.tag.textContent=stage.tag;els.tensorIn.textContent=stage.input;els.tensorOut.textContent=stage.output;
+    els.sceneType.textContent=stage.type;
+    els.visual.replaceChildren();els.parts.replaceChildren();
+    const mid=(stage.parts.length-1)/2;
+    stage.parts.forEach((part,j)=>{
+      const slice=document.createElement("button");slice.type="button";
+      slice.className="cnn-v2-slice";slice.dataset.tone=part.tone;
+      slice.style.zIndex=String(j+2);
+      slice.style.setProperty("--depth",String(j-mid));
+      slice.setAttribute("aria-label",part.name+": "+part.body);
+      slice.setAttribute("aria-pressed","false");
+      slice.innerHTML='<span class="cnn-v2-slice-head">'+String(j+1).padStart(2,"0")+' / '+String(stage.parts.length).padStart(2,"0")+'</span><span class="cnn-v2-slice-art" aria-hidden="true">'+visualHTML(part)+'</span><strong>'+part.abbr+'</strong><small>'+part.name+'</small>';
+      slice.addEventListener("click",()=>{stop();showPart(j);});
+      els.visual.append(slice);
+      const partButton=document.createElement("button");partButton.type="button";
+      partButton.className="cnn-v2-part";partButton.textContent=String(j+1).padStart(2,"0")+" "+part.name;
+      partButton.addEventListener("click",()=>{stop();showPart(j);});
+      els.parts.append(partButton);
+    });
+    els.previous.disabled=selected===0;els.next.disabled=selected===7;
+    showPart(0);
+    spread();
+    // Preserve the compact stage selector on small screens while changing the focus.
+    const chosen=controls[selected];
+    if(chosen&&els.nav.parentElement.scrollWidth>els.nav.parentElement.clientWidth){
+      chosen.scrollIntoView({behavior:rm?"instant":"smooth",block:"nearest",inline:"center"});
+    }
+  }
+  els.range.addEventListener("input",spread);
+  els.previous.addEventListener("click",()=>{stop();showStage(selected-1);});
+  els.next.addEventListener("click",()=>{stop();showStage(selected+1);});
+  els.play.addEventListener("click",()=>{
+    if(playback!==null){stop();return;}
+    showStage(0);els.play.textContent="Ⅱ PAUSE WALKTHROUGH";els.play.setAttribute("aria-pressed","true");
     let i=0;
-    timer=setInterval(()=>{i++;if(i>=stages.length){stop();return}select(i)},1350);
+    playback=setInterval(()=>{i++;if(i>=stages.length){stop();return;}showStage(i);},2550);
   });
-  reset.addEventListener("click",()=>{stop();range.value=45;range.dispatchEvent(new Event("input"));select(0)});
+  els.reset.addEventListener("click",()=>{stop();els.range.value="70";showStage(1);});
+  els.nav.addEventListener("keydown",event=>{
+    if(event.key!=="ArrowRight"&&event.key!=="ArrowLeft")return;
+    event.preventDefault();stop();showStage(selected+(event.key==="ArrowRight"?1:-1));controls[selected].focus();
+  });
+  if(typeof ResizeObserver!=="undefined"){
+    new ResizeObserver(()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(spread);}).observe(els.visual);
+  }else window.addEventListener("resize",spread,{passive:true});
   window.addEventListener("pagehide",stop);
-  range.dispatchEvent(new Event("input"));
-  select(0);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+  showStage(1);
 })();
