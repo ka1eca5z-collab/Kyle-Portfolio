@@ -87,12 +87,48 @@
     update('Loading and verifying original trained CNN weights…');
     const [meta,buffer]=await fetchVerifiedFiles();
     const model=buildModel(tf);
-    const tensors=meta.weightTensors.map(w=>tf.tensor(new Float32Array(buffer,w.offset,w.count),w.shape,'float32'));
-    try {
-      const expected=model.getWeights();
-      if(expected.length!==tensors.length || expected.some((x,i)=>String(x.shape)!==String(tensors[i].shape)))throw new Error('Model architecture and exported weights do not match.');
-      model.setWeights(tensors);
-    } finally {tensors.forEach(t=>t.dispose())}
+    // Keras exports weights in layer order. TensorFlow.js Model.getWeights()
+    // can collect trainable and non-trainable parameters in a different order,
+    // particularly the moving statistics of BatchNormalization layers.
+    // Restore and validate each weighted layer independently instead.
+    const groups=[];
+    for(const spec of meta.weightTensors){
+      let group=groups[groups.length-1];
+      if(!group || group.name!==spec.layer){
+        group={name:spec.layer,specs:[]};
+        groups.push(group);
+      }
+      group.specs.push(spec);
+    }
+    const layers=model.layers.filter(layer=>layer.weights.length>0);
+    if(layers.length!==groups.length){
+      throw new Error(`Model layer count mismatch: ${layers.length} layers, ${groups.length} weight groups.`);
+    }
+    let restored=0;
+    for(let i=0;i<layers.length;i++){
+      const layer=layers[i], group=groups[i];
+      const expected=layer.getWeights(), actual=[];
+      try{
+        if(expected.length!==group.specs.length){
+          throw new Error(`Layer ${i+1} (${group.name}) expects ${expected.length} weights; export has ${group.specs.length}.`);
+        }
+        for(let j=0;j<group.specs.length;j++){
+          const spec=group.specs[j];
+          if(expected[j].shape.join(',')!==spec.shape.join(',')){
+            throw new Error(`Layer ${i+1} (${group.name}) weight ${j+1} shape mismatch: expected [${expected[j].shape}], exported [${spec.shape}].`);
+          }
+          actual.push(tf.tensor(new Float32Array(buffer,spec.offset,spec.count),spec.shape,'float32'));
+        }
+        layer.setWeights(actual);
+        restored+=actual.length;
+      } finally {
+        expected.forEach(t=>t.dispose());
+        actual.forEach(t=>t.dispose());
+      }
+    }
+    if(restored!==meta.weightTensors.length){
+      throw new Error('Incomplete model restoration.');
+    }
     trainedModel=model; classNames=meta.classes;
   }
   function preparePixels(i){
