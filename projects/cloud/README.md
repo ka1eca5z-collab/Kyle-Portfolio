@@ -1,4 +1,4 @@
-# FORMA — Cloud Commerce Experience
+# Kitchenware Lab — Cloud Commerce Experience
 
 A redesigned, self-contained demo storefront featuring nine product illustrations, responsive search, category filtering, a local cart and a cloud architecture case-study drawer. No payments, real product inventory, or AWS credentials are involved.
 
