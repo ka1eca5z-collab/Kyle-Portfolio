@@ -27,3 +27,12 @@
 #contact footer span a:hover{text-decoration:underline}
 @media(max-width:1050px){.hero-profile{order:3;width:min(100%,340px)}.hero-base{margin-top:32px}.hero-footer{margin-top:28px}}
 @media(max-width:660px){.hero-profile{order:0;width:100%;min-width:0;max-width:340px}.hero-profile img{width:70px;height:82px}.hero-base{align-items:flex-start}.hero-commands{width:100%}.hero-headline{font-size:clamp(55px,12vw,85px)}}
+
+/* Give the newly promoted portrait room on narrow screens; no clipped hero content. */
+@media(max-width:700px){
+  .hero{height:auto!important;min-height:100svh!important;overflow:visible;padding-bottom:28px}
+  .hero-inner{padding-top:115px}
+  .hero-overline{margin-top:45px}
+  .hero-footer{margin-top:40px}
+  .hero-3d-hint{display:none}
+}
