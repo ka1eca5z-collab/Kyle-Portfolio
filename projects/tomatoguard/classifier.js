@@ -107,23 +107,23 @@
     let restored=0;
     for(let i=0;i<layers.length;i++){
       const layer=layers[i], group=groups[i];
-      const expected=layer.getWeights(), actual=[];
+      const expectedShapes=layer.weights.map(weight=>weight.shape), actual=[];
       try{
-        if(expected.length!==group.specs.length){
-          throw new Error(`Layer ${i+1} (${group.name}) expects ${expected.length} weights; export has ${group.specs.length}.`);
+        if(expectedShapes.length!==group.specs.length){
+          throw new Error(`Layer ${i+1} (${group.name}) expects ${expectedShapes.length} weights; export has ${group.specs.length}.`);
         }
         for(let j=0;j<group.specs.length;j++){
           const spec=group.specs[j];
-          if(expected[j].shape.join(',')!==spec.shape.join(',')){
-            throw new Error(`Layer ${i+1} (${group.name}) weight ${j+1} shape mismatch: expected [${expected[j].shape}], exported [${spec.shape}].`);
+          if(expectedShapes[j].join(',')!==spec.shape.join(',')){
+            throw new Error(`Layer ${i+1} (${group.name}) weight ${j+1} shape mismatch: expected [${expectedShapes[j]}], exported [${spec.shape}].`);
           }
           actual.push(tf.tensor(new Float32Array(buffer,spec.offset,spec.count),spec.shape,'float32'));
         }
         layer.setWeights(actual);
         restored+=actual.length;
       } finally {
-        expected.forEach(t=>t.dispose());
-        actual.forEach(t=>t.dispose());
+        // The model owns its loaded variables; don't dispose weight tensors here.
+        // Disposing LayerVariable reads can invalidate the CNN's kernels.
       }
     }
     if(restored!==meta.weightTensors.length){
