@@ -144,3 +144,99 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 @media(max-width:1000px){.flagship-tomato .tomato-title{font-size:clamp(54px,8vw,90px)}}
 @media(max-width:700px){.art-tomato{min-height:470px}.tomato-showcase{min-height:300px}.tomato-picture{width:min(250px,66%)}.work-copy h3{overflow-wrap:anywhere}.tomato-model-chip{font-size:9px}.tomato-outcomes span{font-size:9px}.art-tomato .art-bottom{font-size:10px}.work-index{margin-bottom:21px}}
 @media(prefers-reduced-motion:reduce){.work-card:hover,.primary-btn:hover{transform:none}.flagship-tomato:hover .tomato-picture img{transform:none}.work-link:hover span{transform:none}}
+
+
+/* V11 / refined design system: a restrained aurora accent, not an unrelated recolour.
+   Uses progressive OKLCH enhancement with existing sRGB fallback tokens. */
+:root{
+ --radius-outer:24px;
+ --radius-inner:15px;
+ --radius-control:12px;
+ --aurora-accent:#c0fe82;
+ --aurora-haze:#a5fc8a;
+ --warm-highlight:#dfc17c;
+ --alpha-stroke:rgba(190,236,183,.18);
+ --alpha-stroke-strong:rgba(191,252,165,.48);
+ --shadow-deep:0 28px 70px rgba(0,0,0,.32);
+}
+@supports (color:oklch(80% .15 140)){
+ :root{
+  --aurora-accent:oklch(91% .17 134);
+  --aurora-haze:oklch(84% .18 148);
+  --warm-highlight:oklch(85% .12 87);
+  --alpha-stroke:color-mix(in oklch,var(--aurora-accent) 18%,transparent);
+  --alpha-stroke-strong:color-mix(in oklch,var(--aurora-accent) 51%,transparent);
+ }
+}
+/* Atmospheric OKLCH gradient and masked edges keep the bright area in the hero. */
+.hero{height:auto;min-height:max(760px,100svh);isolation:isolate}
+@supports(height:100dvh){.hero{min-height:max(760px,100dvh)}}
+.hero-glow{
+ background:
+  radial-gradient(ellipse at 79% 47%,rgba(100,225,142,.075),transparent 48%),
+  linear-gradient(90deg,#090b10ee 0%,#090b10c8 44%,#090b1024 100%);
+}
+.hero-glow::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 79% 40%,rgba(167,255,138,.19),rgba(70,148,108,.09) 30%,transparent 62%);
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 73%,transparent 98%);
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 73%,transparent 98%);
+ mix-blend-mode:screen;
+}
+@supports(color:oklch(80% .15 140)){
+ .hero-glow::after{
+  background:radial-gradient(ellipse at 79% 42% in oklch,oklch(86% .17 140 / .17),oklch(59% .13 166 / .08) 37%,transparent 66%);
+ }
+}
+/* Alpha strokes, honest shadow depth, and concentric corner radii. */
+.work-card,.spiral-card,.cnn-machine,.cnn-stage-detail{border-color:var(--alpha-stroke)}
+.work-card{border-radius:var(--radius-outer);box-shadow:inset 0 1px rgba(255,255,255,.035),var(--shadow-deep)}
+.spiral-card{border-radius:var(--radius-outer);box-shadow:inset 0 1px rgba(240,255,234,.095),0 22px 48px rgba(0,0,0,.38)}
+.work-card:hover,.spiral-card:hover{border-color:var(--alpha-stroke-strong)}
+.work-card .work-art,.work-card .mini-visual{isolation:isolate}
+.work-card .tomato-model-chip,
+.tomato-outcomes>div,.art-dashboard,.vision-scope{border-radius:var(--radius-inner)}
+.cnn-machine{border-radius:var(--radius-outer);box-shadow:inset 0 1px rgba(255,255,255,.045),0 30px 66px rgba(0,0,0,.22)}
+.cnn-stage-detail{border-radius:var(--radius-inner)}
+.primary-btn,.contact-links a,.contact-links button,.cnn-machine-buttons button,.filterbar button{
+ border-radius:var(--radius-control);
+}
+.primary-btn{background:var(--aurora-accent);box-shadow:0 0 0 1px rgba(223,255,192,.22),0 9px 24px rgba(134,219,115,.11)}
+.primary-btn:hover,.primary-btn:focus-visible{box-shadow:0 0 0 1px rgba(235,255,203,.48),0 12px 38px rgba(156,255,123,.22)}
+/* Same-size, matched stroke-width SVGs transition with a brief soft blur. */
+.primary-btn .btn-icons{position:relative;display:inline-block;flex:0 0 22px;width:22px;height:22px;margin-left:auto}
+.primary-btn .btn-icons svg{
+ position:absolute;inset:0;width:22px;height:22px;display:block;
+ transition:transform .36s var(--ease-refined),opacity .28s,filter .36s;
+}
+.primary-btn .btn-icon-arrow{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}
+.primary-btn .btn-icon-spark{opacity:0;filter:blur(5px);transform:translateY(5px) scale(.78)}
+.primary-btn:hover .btn-icon-arrow,.primary-btn:focus-visible .btn-icon-arrow{opacity:0;filter:blur(5px);transform:translateY(-5px) scale(.8)}
+.primary-btn:hover .btn-icon-spark,.primary-btn:focus-visible .btn-icon-spark{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}
+/* Warm-to-green dimensional lighting: limited to the real model's flagship illustration. */
+.art-tomato::after{
+ content:"";position:absolute;inset:8% -10% 17%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 52% 45%,rgba(198,255,152,.15),rgba(215,194,119,.07) 26%,transparent 66%);
+ -webkit-mask-image:radial-gradient(ellipse,#000 22%,transparent 69%);
+ mask-image:radial-gradient(ellipse,#000 22%,transparent 69%);
+}
+@supports(color:oklch(80% .15 140)){
+ .art-tomato::after{
+  background:radial-gradient(ellipse at 53% 42% in oklch,oklch(89% .17 134 / .19),oklch(82% .11 90 / .075) 29%,transparent 67%);
+ }
+}
+.tomato-picture{box-shadow:0 0 0 12px rgba(193,255,157,.06),0 0 0 39px rgba(193,255,157,.035),0 29px 72px rgba(0,0,0,.45)}
+.tomato-outcomes>div{border:1px solid var(--alpha-stroke);box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.tomato-outcomes b{color:var(--aurora-accent)}
+/* Improved responsive spacing without forcing desktop height on mobile browser chrome. */
+@media(max-width:700px){
+ .hero{height:auto;min-height:max(720px,100svh)}
+ .work-card{border-radius:18px}
+ .cnn-machine{border-radius:18px}
+ .tomato-model-chip{max-width:90%;white-space:normal;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){
+ .primary-btn .btn-icons svg,.primary-btn:hover .btn-icons svg,.primary-btn:focus-visible .btn-icons svg{transition:none;filter:none;transform:none}
+ .primary-btn .btn-icon-spark{display:none}
+ .primary-btn:hover .btn-icon-arrow,.primary-btn:focus-visible .btn-icon-arrow{opacity:1}
+}

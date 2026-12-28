@@ -157,3 +157,38 @@ header .mark{flex-shrink:0}
 @media(max-width:850px){.aws-engineering-intro{grid-template-columns:1fr;gap:23px}.aws-pipeline{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr) 42px minmax(0,1fr)}.aws-icon{width:56px;height:56px}.aws-icon svg{width:44px;height:44px}.aws-node strong{font-size:17px}.aws-connector span{font-size:8px}}
 @media(max-width:650px){.aws-engineering{padding:62px 5%}.aws-pipeline{display:flex;flex-direction:column;margin-top:22px}.aws-node{min-height:168px}.aws-connector{height:60px}.aws-connector::before{left:50%;right:auto;top:4px;height:52px;width:2px}.aws-connector::after{left:calc(50% - 4px);top:4px;animation:aws-pulse-v 2.5s linear infinite}.aws-connector span{top:50%;bottom:auto;left:calc(50% + 16px);transform:translateY(-50%);font-size:10px}.aws-monitor-line{height:64px}.aws-map-footer{grid-template-columns:1fr}.aws-map-head{flex-direction:column;gap:7px}.aws-engineering-intro h2{font-size:55px}}
 @media(prefers-reduced-motion:reduce){.aws-connector::after,.aws-monitor-line::after{animation:none}.aws-node{transition:none;transform:none!important}}
+
+
+/* V11: warm/pale-gold supporting palette + a single luminous highlight.
+   The working demo, AWS architecture and original photographic evidence are unchanged. */
+:root{--warm-surface:#f6f0e4;--warm-gold:#efc982;--glowing-gold:#ffcf63}
+@supports (color:oklch(80% .12 80)){
+ :root{
+  --warm-surface:oklch(96% .022 84);
+  --warm-gold:oklch(86% .105 84);
+  --glowing-gold:oklch(87% .16 83);
+ }
+}
+.hero-visual{position:relative;isolation:isolate;overflow:hidden}
+.hero-visual::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 53% 55%,rgba(255,210,111,.21),transparent 62%);
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
+}
+.hero-visual::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(125deg,rgba(146,105,57,.05),transparent 55%,rgba(225,173,75,.08));
+ mix-blend-mode:multiply;opacity:.7;
+}
+@supports(color:oklch(80% .12 80)){
+ .hero-visual::before{background:radial-gradient(ellipse at 53% 52% in oklch,oklch(87% .16 84 / .25),oklch(80% .09 80 / .07) 34%,transparent 70%)}
+}
+.center-piece{isolation:isolate}
+.aws-pipeline-card{border-radius:24px;border-color:rgba(204,245,190,.21);box-shadow:inset 0 1px rgba(255,255,255,.07),0 25px 60px rgba(0,0,0,.28)}
+.aws-node{border-radius:16px;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.aws-icon{border-radius:11px}
+.aws-detail,.aws-actions button{border-radius:12px}
+.aws-connector::after,.aws-monitor-line::after{box-shadow:0 0 10px rgba(205,255,160,.35)}
+.aws-node.selected{box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 30px rgba(191,255,144,.13)}
+@media(max-width:650px){.hero-visual::before,.hero-visual::after{opacity:.65}.aws-pipeline-card{border-radius:17px}}

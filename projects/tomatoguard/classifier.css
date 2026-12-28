@@ -4,3 +4,13 @@
 .quickstart-tomato strong{color:var(--green);font-size:11px;letter-spacing:.11em}
 .quickstart-tomato span{flex:1 1 195px}
 .quickstart-tomato b{color:var(--green);margin-right:8px}
+
+
+/* V11: legible depth and softly luminous CNN evidence, no impact on model execution. */
+.app{border-radius:22px;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.045),0 28px 66px rgba(0,0,0,.22)}
+.hero-image{border-radius:21px;overflow:hidden;box-shadow:0 0 0 1px rgba(205,255,180,.12),0 25px 65px rgba(0,0,0,.23),0 0 55px rgba(171,255,148,.07)}
+.quickstart-tomato{border-radius:15px;border-color:rgba(192,252,169,.21);box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.metrics{border-radius:17px}
+.resources a{border-bottom:1px solid rgba(184,253,153,.25);padding-bottom:5px}
+.resources a:hover,.resources a:focus-visible{border-bottom-color:var(--green)}
+@media(max-width:550px){.app{border-radius:16px}.hero-image{border-radius:15px}}
