@@ -105,3 +105,42 @@
 .cnn-op-list button{font:700 10px var(--mono);color:#b5d7c3;padding:11px 13px;background:#183b2b;border:1px solid #4a7754;cursor:pointer}
 .cnn-op-list button[aria-pressed="true"],.cnn-op-list button:hover{background:#bdffa2;color:#142c19}
 .cnn-op-note{margin:15px 0 0!important;font-size:13px!important;line-height:1.7;color:#d7e3d8}
+
+/* Editorial refinement: flagship proof, restrained motion and accessible type. */
+:root{--ease-refined:cubic-bezier(.22,1,.36,1);--dim:#a4acb0}
+.work-card{transition:transform .42s var(--ease-refined),border-color .24s}
+.work-card:hover{transform:translateY(-4px)}
+.work-copy>p{font-size:clamp(15px,1.15vw,17px);line-height:1.75}
+.pills span{font-size:11px;line-height:1.35}
+.art-top,.art-bottom{font-size:12px}
+.work-index{font-size:12px}
+.work-link{font-size:12px;transition:color .22s,border-color .22s}
+.work-link span{display:inline-block;transition:transform .3s var(--ease-refined)}
+.work-link:hover span,.work-link:focus-visible span{transform:translate(3px,-3px)}
+.primary-btn{transition:background .2s,transform .36s var(--ease-refined),box-shadow .36s var(--ease-refined)}
+.primary-btn:hover{box-shadow:0 12px 34px #c0fe8230}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.flagship-tomato .work-copy{padding:clamp(35px,4.6vw,72px)}
+.flagship-tomato .tomato-title{font-size:clamp(54px,5.35vw,92px);overflow-wrap:anywhere}
+.flagship-tomato .tomato-title small{font-size:clamp(17px,1.7vw,21px);line-height:1.35}
+.work-link-secondary{color:#aeb9b3;border-color:#566a5c;margin-top:11px}
+.art-tomato{background:radial-gradient(ellipse at 52% 48%,#274d35,#0c211b 61%,#091b18);isolation:isolate}
+.art-tomato:before{content:"";position:absolute;inset:0;opacity:.17;background-image:linear-gradient(#aaf29d30 1px,transparent 1px),linear-gradient(90deg,#aaf29d30 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse,#000 28%,transparent 76%);pointer-events:none}
+.art-tomato .art-top,.art-tomato .art-bottom{font:700 11px var(--mono);letter-spacing:.04em;color:#b9d5b9}
+.tomato-showcase{position:relative;min-height:320px;display:flex;align-items:center;justify-content:center;flex:1;padding:28px 12px 8px}
+.tomato-picture{position:relative;z-index:1;width:min(290px,70%);aspect-ratio:1/1;overflow:hidden;border:1px solid #a7d48b8c;border-radius:50%;box-shadow:0 0 0 12px #c1ff9d0a,0 0 0 40px #c1ff9d06,0 25px 75px #07110ba0}
+.tomato-picture img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .7s var(--ease-refined);filter:saturate(1.08)}
+.flagship-tomato:hover .tomato-picture img{transform:scale(1.06)}
+.tomato-vision-lines{position:absolute;inset:11% 3%;border:1px dashed #c3e5af39;border-radius:50%;transform:rotate(-16deg);pointer-events:none}
+.tomato-vision-lines span{position:absolute;width:8px;height:8px;border-radius:50%;background:#ceffac;box-shadow:0 0 15px #b1fb82}
+.tomato-vision-lines span:nth-child(1){top:7%;left:24%}.tomato-vision-lines span:nth-child(2){right:7%;top:32%}.tomato-vision-lines span:nth-child(3){left:26%;bottom:8%}
+.tomato-model-chip{position:absolute;bottom:1%;right:2%;z-index:2;border:1px solid #acd19e9e;background:#112a1dcc;backdrop-filter:blur(9px);padding:12px 13px;font:700 10px var(--mono);color:#d5f7c6;white-space:nowrap}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c3ff9c;box-shadow:0 0 10px #c3ff9c;margin-right:7px}
+.tomato-outcomes{display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:2;margin:8px 0 23px}
+.tomato-outcomes>div{border:1px solid #abcfa13c;background:#101e18bb;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tomato-outcomes b{font:700 clamp(23px,2.55vw,38px)/1 var(--head);letter-spacing:-.05em;color:#d0ffa7}
+.tomato-outcomes span{font:700 10px/1.4 var(--mono);color:#b5c9b6}
+.flagship-tomato .art-bottom{gap:12px}
+@media(max-width:1000px){.flagship-tomato .tomato-title{font-size:clamp(54px,8vw,90px)}}
+@media(max-width:700px){.art-tomato{min-height:470px}.tomato-showcase{min-height:300px}.tomato-picture{width:min(250px,66%)}.work-copy h3{overflow-wrap:anywhere}.tomato-model-chip{font-size:9px}.tomato-outcomes span{font-size:9px}.art-tomato .art-bottom{font-size:10px}.work-index{margin-bottom:21px}}
+@media(prefers-reduced-motion:reduce){.work-card:hover,.primary-btn:hover{transform:none}.flagship-tomato:hover .tomato-picture img{transform:none}.work-link:hover span{transform:none}}

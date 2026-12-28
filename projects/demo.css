@@ -10,3 +10,9 @@
 .quickstart b{color:#f1f5ed}
 .quickstart code{color:var(--lime);font-size:11px}
 @media(max-width:800px){.quickstart{grid-template-columns:1fr;padding:18px;gap:18px}}
+
+/* Clear proof-to-source navigation and robust interactive states */
+.project-source-link{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:12px 17px;color:var(--lime);border:1px solid #728966;background:#17261c;font:700 12px/1.4 var(--mono);letter-spacing:.04em;text-decoration:none;transition:background .22s,transform .3s cubic-bezier(.22,1,.36,1)}
+.project-source-link:hover,.project-source-link:focus-visible{background:#28432c;transform:translateY(-2px)}
+.project-source-link:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.project-source-link{transition:none}.project-source-link:hover{transform:none}}
