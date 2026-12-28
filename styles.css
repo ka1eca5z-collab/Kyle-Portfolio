@@ -240,3 +240,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
  .primary-btn .btn-icon-spark{display:none}
  .primary-btn:hover .btn-icon-arrow,.primary-btn:focus-visible .btn-icon-arrow{opacity:1}
 }
+
+
+/* V11.1 — visual comfort: clear surfaces instead of full-page blur and grain.
+   Keep the crisp canvas sculpture, typography, colours, and project interactions. */
+.grain,.pointer-light{display:none!important}
+.hero-glow{
+  background:linear-gradient(90deg,rgba(9,11,16,.95) 0%,rgba(9,11,16,.83) 44%,rgba(9,11,16,.18) 100%);
+}
+.hero-glow::after{content:none!important;display:none!important}
+/* Remove broad hazy light pools while retaining precise component accents. */
+.art-tomato::after{content:none!important;display:none!important}
+.tomato-model-chip{backdrop-filter:none;-webkit-backdrop-filter:none;background:#132a1f}
